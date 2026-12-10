@@ -56,86 +56,102 @@
     <div class="container">
       <span class="eyebrow">For lawyers · for litigants</span>
       <h1>District Court Services</h1>
-      <p class="lead">Six daily-use services across all 11 districts of Delhi. Case-status and cause-list searches run on the national eCourts portal; district-specific lists (judges, on-leave, rosters) open the official website of the district you select.</p>
+      <ul class="brief lead" style="color:inherit">
+        <li>All 11 districts of Delhi, listed court first, then district (e.g., Patiala House Courts, New Delhi)</li>
+        <li>Open a district to see every feature separately: case status (8 ways), orders, cause list, judges and rosters</li>
+        <li>Each feature opens the matching page on that district's official website</li>
+      </ul>
     </div>
   </section>
 
   <section class="section">
     <div class="container">
-      <div class="callout callout-navy">
-        <strong>Quick tip:</strong> the same district website also hosts case status, cause lists, court orders and video-conference links — choose any district below whenever a card asks you to.
+      <div class="section-head">
+        <span class="eyebrow">Choose your court</span>
+        <h2>Delhi's district court complexes</h2>
+      </div>
+      <div class="grid grid-3" id="districtIndex">
+        <!-- rendered by JS from DISTRICTS -->
       </div>
 
+      <div class="section-head" style="margin-top:56px">
+        <span class="eyebrow">Quick access</span>
+        <h2>Services across all districts</h2>
+      </div>
       <div class="grid grid-3" id="districtServices">
-        <!-- Case Status -->
         <article class="svc-card fade-up">
           <span class="svc-icon" aria-hidden="true">⚖️</span>
           <h3>Case Status</h3>
-          <p>Track any case in Delhi's district courts by CNR, case number, FIR, party or advocate name — on the national eCourts portal.</p>
+          <ul class="brief">
+            <li>Search by CNR, case number, FIR, party or advocate</li>
+            <li>Runs on the national eCourts portal</li>
+          </ul>
           <div class="card-actions">
             <a class="btn btn-navy btn-sm" href="https://services.ecourts.gov.in/ecourtindia_v6/?p=casestatus%2Findex" target="_blank" rel="noopener">Open eCourts <span class="icon-ext"></span></a>
+            <button class="btn btn-outline btn-sm" data-district data-title="Case Status" data-path="/case-status-search-by-case-number/" data-hint="Opens the case-status search of the district you choose.">Choose district…</button>
           </div>
         </article>
 
-        <!-- Judges List -->
         <article class="svc-card fade-up">
           <span class="svc-icon" aria-hidden="true">🧑‍⚖️</span>
           <h3>Judges List</h3>
-          <p>Current judicial officers in every district — Principal District &amp; Sessions Judge, District Judges, ASJs and Chief/Additional Chief Judicial Magistrates with room numbers.</p>
+          <ul class="brief">
+            <li>Principal District &amp; Sessions Judge, District Judges, ASJs</li>
+            <li>CJMs / ACJMs with court room numbers</li>
+          </ul>
           <div class="card-actions">
             <button class="btn btn-outline btn-sm" data-district data-title="Judges List" data-path="/list-of-judges" data-hint="Opens the official List of Judges of the district you choose.">Choose district…</button>
           </div>
         </article>
 
-        <!-- Causelist -->
         <article class="svc-card fade-up">
           <span class="svc-icon" aria-hidden="true">📋</span>
           <h3>Causelist</h3>
-          <p>Day-wise cause lists of the Delhi district courts — via the national eCourts gateway or your district court's own page.</p>
+          <ul class="brief">
+            <li>Day-wise cause list of every court room</li>
+            <li>Via eCourts or the district's own daily board</li>
+          </ul>
           <div class="card-actions">
             <a class="btn btn-navy btn-sm" href="https://services.ecourts.gov.in/ecourtindia_v6/" target="_blank" rel="noopener">Open eCourts <span class="icon-ext"></span></a>
-            <button class="btn btn-outline btn-sm" data-district data-title="Causelist" data-path="" data-hint="Opens the district website where the daily cause list is published.">Choose district…</button>
+            <button class="btn btn-outline btn-sm" data-district data-title="Causelist" data-path="/cause-list-%e2%81%84-daily-board/" data-hint="Opens the cause list / daily board of the district you choose.">Choose district…</button>
           </div>
         </article>
 
-        <!-- Judges on Leave -->
         <article class="svc-card fade-up">
           <span class="svc-icon" aria-hidden="true">🌴</span>
           <h3>Judges on Leave</h3>
-          <p>Which judicial officers are on leave, from when to when, and the nature of leave — updated by each district court.</p>
+          <ul class="brief">
+            <li>Who is on leave and for which dates</li>
+            <li>Updated by each district court</li>
+          </ul>
           <div class="card-actions">
             <button class="btn btn-outline btn-sm" data-district data-title="Judges on Leave" data-path="/judges-on-leave/" data-hint="Opens the official 'Judges on Leave' page of the district you choose.">Choose district…</button>
           </div>
         </article>
 
-        <!-- Bail Roster -->
         <article class="svc-card fade-up">
           <span class="svc-icon" aria-hidden="true">🔒</span>
           <h3>Bail Roster</h3>
-          <p>Bail duty rosters and bail-matter cause lists notified by district courts — usually issued with the monthly duty rosters.</p>
+          <ul class="brief">
+            <li>Bail duty courts for the month</li>
+            <li>Published with the duty rosters</li>
+          </ul>
           <div class="card-actions">
             <button class="btn btn-outline btn-sm" data-district data-title="Bail Roster" data-path="/duty-magistrate" data-hint="Bail rosters are published under each district's Duty/Roster section. Choose a district to open it.">Choose district…</button>
           </div>
         </article>
 
-        <!-- Duty Magistrate Roster -->
         <article class="svc-card fade-up">
           <span class="svc-icon" aria-hidden="true">🕘</span>
           <h3>Duty Magistrate Roster</h3>
-          <p>Monthly duty rosters of Judicial Magistrates First Class — regular, evening, weekend-traffic and jail duty rosters.</p>
+          <ul class="brief">
+            <li>Regular, evening and weekend-traffic duty</li>
+            <li>Jail and remand duty rosters</li>
+          </ul>
           <div class="card-actions">
             <button class="btn btn-outline btn-sm" data-district data-title="Duty Magistrate Roster" data-path="/duty-magistrate" data-hint="Opens the official Duty Magistrate page of the district you choose.">Choose district…</button>
           </div>
         </article>
-      </div>
-
-      <div class="section-head" style="margin-top:56px">
-        <span class="eyebrow">All 11 districts</span>
-        <h2>Delhi's district court complexes</h2>
-        <p>Each district maintains its own official website. Pick one to jump straight to the service you need.</p>
-      </div>
-      <div class="grid grid-3" id="districtIndex">
-        <!-- rendered by JS from DISTRICTS -->
       </div>
     </div>
   </section>
@@ -168,11 +184,12 @@ document.addEventListener("DOMContentLoaded", function () {
   var host = document.getElementById("districtIndex");
   if (host && typeof DISTRICTS !== "undefined") {
     host.innerHTML = DISTRICTS.map(function (d) {
-      return '<a class="svc-card" href="' + d.url + '" target="_blank" rel="noopener" style="text-decoration:none">' +
+      return '<a class="svc-card court-card" href="district.html?d=' + d.slug + '" style="text-decoration:none">' +
         '<span class="svc-icon" aria-hidden="true">🏛️</span>' +
-        '<h3>' + d.name + '</h3>' +
-        '<p>' + d.complex + ' Courts — official website. Case status, cause list, orders, judges &amp; rosters.</p>' +
-        '<span class="btn btn-outline btn-sm">Visit ' + d.name + ' <span class="icon-ext"></span></span>' +
+        '<h3>' + d.complex + ' Courts</h3>' +
+        '<span class="court-district">' + d.name + ' District</span>' +
+        '<ul class="brief"><li>Case status, orders, cause list</li><li>Judges, leave and duty rosters</li></ul>' +
+        '<span class="btn btn-navy btn-sm">Open ' + districtLabel(d) + ' →</span>' +
       '</a>';
     }).join("");
   }

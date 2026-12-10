@@ -56,7 +56,11 @@
     <div class="container">
       <span class="eyebrow">The books</span>
       <h1>Bare Acts Library</h1>
-      <p class="lead">The books of all the acts, grouped by subject. Every title links to the official text on <strong>India Code</strong> (indiacode.nic.in), the <strong>Legislative Department</strong> or the <strong>Gazette of India</strong>.</p>
+      <ul class="brief lead" style="color:inherit">
+        <li>All central acts, grouped by subject</li>
+        <li>Open any act to read it section by section</li>
+        <li>Official full text on India Code, the Legislative Department and the Gazette</li>
+      </ul>
     </div>
   </section>
 
@@ -66,6 +70,9 @@
         <strong>A note on the new criminal laws:</strong> the <em>Bharatiya Nyaya Sanhita</em> (BNS), <em>Bharatiya Nagarik Suraksha Sanhita</em> (BNSS) and <em>Bharatiya Sakshya Adhiniyam</em> (BSA) — all 2023 — replaced the IPC, CrPC and Evidence Act with effect from <strong>1 July 2024</strong>. Pre-2024 citations still matter for older cases, and the repealed statutes remain relevant in practice.
       </div>
 
+      <div class="law-filter">
+        <input class="lib-search" type="search" id="actSearch" placeholder="Search acts or sections…" aria-label="Search acts">
+      </div>
       <div id="actsRoot"></div>
 
       <div class="section-head" style="margin-top:56px">
@@ -83,21 +90,50 @@
 
 <script src="assets/js/data.js"></script>
 <script src="assets/js/main.js"></script>
+<script src="assets/js/bare-acts-detail.js"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
   if (typeof BARE_ACTS === "undefined") return;
 
+  function esc(x) { return String(x).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function sectionsFor(title) {
+    var fixed = (window.BARE_ACT_DETAILS && window.BARE_ACT_DETAILS[title]) || [];
+    var custom = (window.CCStore ? window.CCStore.getActSections() : []).filter(function (x) { return x.act === title; });
+    return fixed.concat(custom).sort(function (a, b) {
+      return String(a.no).localeCompare(String(b.no), undefined, { numeric: true });
+    });
+  }
+  function actHtml(a, q) {
+    var secs = sectionsFor(a.t);
+    if (q) {
+      var hit = (a.t + " " + a.s).toLowerCase().indexOf(q) !== -1;
+      var secHits = secs.filter(function (x) { return (x.no + " " + x.title + " " + x.text).toLowerCase().indexOf(q) !== -1; });
+      if (!hit && !secHits.length) return "";
+      if (!hit) secs = secHits;
+    }
+    var chapter = null;
+    var body = secs.length ? secs.map(function (x) {
+      var head = "";
+      if (x.chapter && x.chapter !== chapter) { chapter = x.chapter; head = '<p class="eyebrow" style="margin:14px 0 4px">' + esc(x.chapter) + '</p>'; }
+      return head + '<div class="act-section"><h4>Section ' + esc(x.no) + ' — ' + esc(x.title) + '</h4><div class="sec-text">' + esc(x.text) + '</div></div>';
+    }).join("") : '<p class="act-pending">Section-wise text for this act is being written. Meanwhile, read the official text on <a href="https://www.indiacode.nic.in/" target="_blank" rel="noopener">India Code <span class="icon-ext"></span></a>.</p>';
+    return '<details class="act-detail"' + (q && secs.length ? " open" : "") + '><summary>' + esc(a.t) +
+      ' <span class="chip" style="margin-left:6px">' + (secs.length ? secs.length + " sections" : "coming soon") + '</span>' +
+      '<ul class="brief" style="font-weight:400;margin-top:6px">' + a.s.split(/[,;]\s*/).map(function (li) { return '<li>' + esc(li) + '</li>'; }).join("") + '</ul></summary>' +
+      '<div class="act-sections">' + body + '</div></details>';
+  }
   var root = document.getElementById("actsRoot");
-  root.innerHTML = BARE_ACTS.map(function (g) {
-    return '<div class="section-head" style="margin-top:44px">' +
-      '<span class="eyebrow">' + g.group + '</span>' +
-      '</div>' +
-      '<div class="table-wrap"><table><thead><tr><th scope="col" style="width:38%">Act</th><th scope="col">Key areas</th></tr></thead><tbody>' +
-      g.acts.map(function (a) {
-        return '<tr><td><strong>' + a.t + '</strong></td><td>' + a.s + '</td></tr>';
-      }).join("") +
-      '</tbody></table></div>';
-  }).join("");
+  function render() {
+    var q = (document.getElementById("actSearch").value || "").trim().toLowerCase();
+    var html = BARE_ACTS.map(function (g) {
+      var acts = g.acts.map(function (a) { return actHtml(a, q); }).join("");
+      if (!acts) return "";
+      return '<div class="section-head" style="margin-top:44px"><span class="eyebrow">' + esc(g.group) + '</span></div>' + acts;
+    }).join("");
+    root.innerHTML = html || '<p class="disclaimer">No acts or sections match.</p>';
+  }
+  document.getElementById("actSearch").addEventListener("input", render);
+  render();
 
   var p = document.getElementById("actsPortals");
   p.innerHTML = ACT_PORTS.map(function (x) {

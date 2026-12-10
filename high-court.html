@@ -56,62 +56,17 @@
     <div class="container">
       <span class="eyebrow">Official redirects · Delhi High Court</span>
       <h1>High Court Services</h1>
-      <p class="lead">Every card below opens the <strong>specific official page</strong> on the Delhi High Court website (delhihighcourt.nic.in) — exactly as you would reach it from dhc's own service menu.</p>
+      <ul class="brief lead" style="color:inherit">
+        <li>Every card opens the <strong>specific feature page</strong> on delhihighcourt.nic.in, not the home page</li>
+        <li>Case status three ways: case number, diary number, party name</li>
+        <li>Orders, judgments, cause lists, display board, roster, e-filing and gate pass</li>
+      </ul>
     </div>
   </section>
 
   <section class="section">
     <div class="container">
-      <div class="grid grid-3">
-        <article class="svc-card fade-up">
-          <span class="svc-icon" aria-hidden="true">📤</span>
-          <h3>E-Filing Portal</h3>
-          <p>File main cases, applications, replies, rejoinders, documents and caveats online — DHC e-Filing Management System.</p>
-          <div class="card-actions"><a class="btn btn-navy btn-sm" href="https://dhcefiling.nic.in/eFiling/" target="_blank" rel="noopener">Go to e-Filing <span class="icon-ext"></span></a></div>
-        </article>
-        <article class="svc-card fade-up">
-          <span class="svc-icon" aria-hidden="true">🎫</span>
-          <h3>E-Gate Pass</h3>
-          <p>Register online for a visitor gate pass to enter the High Court premises — e-Visitor Pass system.</p>
-          <div class="card-actions"><a class="btn btn-navy btn-sm" href="https://www.evisitordhc.gov.in/evisitordhcweb/" target="_blank" rel="noopener">Apply for Gate Pass <span class="icon-ext"></span></a></div>
-        </article>
-        <article class="svc-card fade-up">
-          <span class="svc-icon" aria-hidden="true">📜</span>
-          <h3>Orders</h3>
-          <p>Search daily orders and orders in a case — by case number, type and year, on the DHC case-search module.</p>
-          <div class="card-actions"><a class="btn btn-navy btn-sm" href="https://delhihighcourt.nic.in/app/case-number" target="_blank" rel="noopener">Search orders <span class="icon-ext"></span></a></div>
-        </article>
-        <article class="svc-card fade-up">
-          <span class="svc-icon" aria-hidden="true">🔎</span>
-          <h3>Judgment Search</h3>
-          <p>Find Delhi High Court judgments by date-wise listing or by case number; latest pronouncements are published daily.</p>
-          <div class="card-actions"><a class="btn btn-navy btn-sm" href="https://delhihighcourt.nic.in/app/judgement-dates-wise" target="_blank" rel="noopener">Search judgments <span class="icon-ext"></span></a></div>
-        </article>
-        <article class="svc-card fade-up">
-          <span class="svc-icon" aria-hidden="true">📆</span>
-          <h3>Daily Cause List</h3>
-          <p>Online and PDF cause lists of all benches — regular, supplementary, final matters and pronouncements.</p>
-          <div class="card-actions"><a class="btn btn-navy btn-sm" href="http://delhihighcourt.nic.in/web/cause-lists" target="_blank" rel="noopener">View cause lists <span class="icon-ext"></span></a></div>
-        </article>
-        <article class="svc-card fade-up">
-          <span class="svc-icon" aria-hidden="true">🖥️</span>
-          <h3>Physical Display Board</h3>
-          <p>Live display board of court-hall proceedings — item numbers, benches, case numbers and VC links (auto-refresh).</p>
-          <div class="card-actions"><a class="btn btn-navy btn-sm" href="https://delhihighcourt.nic.in/app/physical-display-board" target="_blank" rel="noopener">Open display board <span class="icon-ext"></span></a></div>
-        </article>
-        <article class="svc-card fade-up">
-          <span class="svc-icon" aria-hidden="true">🗓️</span>
-          <h3>Judges' Roster</h3>
-          <p>Current roster of sitting of the Hon'ble Judges of the Delhi High Court, with the archive of previous rosters.</p>
-          <div class="card-actions"><a class="btn btn-navy btn-sm" href="https://www.delhihighcourt.nic.in/web/judges/current?page=0" target="_blank" rel="noopener">View roster <span class="icon-ext"></span></a></div>
-        </article>
-        <article class="svc-card fade-up">
-          <span class="svc-icon" aria-hidden="true">🔗</span>
-          <h3>Court Links</h3>
-          <p>The DHC's official links hub — e-Inspection, e-True Copy, e-DHCR, e-RTI, online court-fee purchase, Gazette, eSCR and more.</p>
-          <div class="card-actions"><a class="btn btn-navy btn-sm" href="https://delhihighcourt.nic.in/web/links" target="_blank" rel="noopener">Open court links <span class="icon-ext"></span></a></div>
-        </article>
-      </div>
+      <div class="grid grid-3" id="hcGrid"></div>
 
       <div class="callout callout-gold" style="margin-top:36px">
         <strong>Please note:</strong> these redirect to the official Delhi High Court website. Some DHC tools (e-filing, e-gate pass) require registration/login on the DHC system itself. Also see the <a href="judgments-orders.html">Judgments &amp; Orders</a> page for combined search across DHC and the Supreme Court.
@@ -125,5 +80,6 @@
 
 <script src="assets/js/data.js"></script>
 <script src="assets/js/main.js"></script>
+<script>document.addEventListener("DOMContentLoaded", function () { renderServiceCards("hcGrid", HC_SERVICES); });</script>
 </body>
 </html>

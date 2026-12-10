@@ -87,7 +87,7 @@
     tabs.forEach((btn) => {
       btn.addEventListener("click", () => {
         tabs.forEach(b => b.classList.toggle("active", b === btn));
-        ["templates", "judgments", "settings"].forEach(name => {
+        ["templates", "acts", "judgments", "settings"].forEach(name => {
           const el = $("tab" + name.charAt(0).toUpperCase() + name.slice(1));
           if (el) el.hidden = (btn.dataset.tab !== name);
         });
@@ -95,20 +95,69 @@
     });
   }
 
-  /* ---------- templates ---------- */
+  /* ---------- drafts (by law) ---------- */
+  function allActs() {
+    if (typeof BARE_ACTS === "undefined") return [];
+    const seen = {};
+    const out = [];
+    BARE_ACTS.forEach((g) => g.acts.forEach((a) => { if (!seen[a.t]) { seen[a.t] = 1; out.push(a.t); } }));
+    return out.sort((x, y) => x.localeCompare(y));
+  }
+  function initDraftForm() {
+    const laws = typeof LAW_CATEGORIES !== "undefined" ? LAW_CATEGORIES : [];
+    $("tplLaw").innerHTML = '<option value="">— Choose the law —</option>' +
+      laws.map((l) => `<option value="${l.id}">${escapeHtml(l.label)}</option>`).join("");
+    $("tplAct").innerHTML = '<option value="">— Not specific to one act —</option>' +
+      allActs().map((t) => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("");
+    const cat = window.DRAFTS_CATALOG || [];
+    const fillTopics = () => {
+      const law = $("tplLaw").value;
+      const list = cat.filter((c) => !law || (typeof TOPIC_LAW !== "undefined" && TOPIC_LAW[c.slug] === law));
+      $("tplTopic").innerHTML = '<option value="">— None —</option>' +
+        list.map((c) => `<option value="${c.slug}">${escapeHtml(c.title)}</option>`).join("");
+    };
+    fillTopics();
+    $("tplLaw").addEventListener("change", fillTopics);
+    $("tplFilter").addEventListener("change", renderTemplates);
+    $("tplFile").addEventListener("change", (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        $("tplContent").value = String(r.result || "");
+        if (!$("tplTitle").value) $("tplTitle").value = f.name.replace(/\.[^.]+$/, "");
+      };
+      r.readAsText(f);
+    });
+    $("tplPreviewBtn").addEventListener("click", () => {
+      if (!window.CCPreview) return;
+      const law = $("tplLaw").value;
+      window.CCPreview.open($("tplTitle").value.trim() || "Draft", $("tplContent").value,
+        (law ? lawLabel(law) : "") + ($("tplAct").value ? " · " + $("tplAct").value : ""));
+    });
+  }
   function renderTemplates() {
     const list = $("tplList");
-    const items = window.CCStore.getTemplates().slice().reverse();
+    const all = window.CCStore.getTemplates().slice().reverse();
+    const filter = $("tplFilter");
+    const want = filter.value;
+    const laws = (typeof LAW_CATEGORIES !== "undefined" ? LAW_CATEGORIES : []).filter((l) => all.some((t) => (t.law || "general") === l.id));
+    filter.innerHTML = '<option value="">All laws (' + all.length + ')</option>' +
+      laws.map((l) => `<option value="${l.id}">${escapeHtml(l.label)} (${all.filter((t) => (t.law || "general") === l.id).length})</option>`).join("");
+    filter.value = laws.some((l) => l.id === want) ? want : "";
+    const items = all.filter((t) => !filter.value || (t.law || "general") === filter.value);
     if (!items.length) {
-      list.innerHTML = '<p style="color:var(--ink-soft)">No custom templates yet.</p>';
+      list.innerHTML = '<p style="color:var(--ink-soft)">No uploaded drafts yet.</p>';
       return;
     }
     list.innerHTML = items.map((t) => `
       <div class="admin-list-item">
         <h4>${escapeHtml(t.title) || "Untitled"}</h4>
-        <p>Added ${new Date(t.addedAt || Date.now()).toLocaleDateString()} · ${tagHtml(t.note)}</p>
+        <p><span class="chip">${escapeHtml(lawLabel(t.law || "general"))}</span>${t.act ? ' <span class="chip">' + escapeHtml(t.act) + "</span>" : ""}${t.topic ? ' <span class="chip">Library: ' + escapeHtml(t.topic) + "</span>" : ""}</p>
+        <p>Added ${new Date(t.addedAt || Date.now()).toLocaleDateString()} ${tagHtml(t.note)}</p>
         <div class="row-actions">
-          <button class="btn btn-outline btn-sm" type="button" data-prev="tpl-${t.id}">Preview / hide</button>
+          <button class="btn btn-outline btn-sm" type="button" data-pdf="${t.id}">👁 Preview PDF</button>
+          <button class="btn btn-outline btn-sm" type="button" data-prev="tpl-${t.id}">Text / hide</button>
           <button class="btn btn-outline btn-sm" type="button" data-del="tpl-${t.id}" style="color:var(--danger);border-color:var(--danger)">Delete</button>
         </div>
         <div class="preview" id="tpl-${t.id}" hidden></div>
@@ -119,19 +168,74 @@
     });
   }
   function tagHtml(note) {
-    return note ? "<strong>Note:</strong> " + escapeHtml(note) : "";
+    return note ? "· <strong>Note:</strong> " + escapeHtml(note) : "";
   }
   function addTemplate() {
+    const law = $("tplLaw").value;
+    const act = $("tplAct").value;
+    const topic = $("tplTopic").value;
     const title = $("tplTitle").value.trim();
     const content = $("tplContent").value.trim();
     const note = $("tplNote").value.trim();
+    if (!law) { msg($("tplMsg"), "Choose the law this draft belongs to.", false); return; }
     if (!title || !content) { msg($("tplMsg"), "Title and document text are required.", false); return; }
     window.CCStore.saveTemplate({
-      id: window.CCStore.uid(), title, content, note, addedAt: Date.now()
+      id: window.CCStore.uid(), law, act, topic, title, content, note, addedAt: Date.now()
     });
-    msg($("tplMsg"), "Template added — visible on the Drafting Desk.", true);
-    $("tplTitle").value = ""; $("tplContent").value = ""; $("tplNote").value = "";
+    msg($("tplMsg"), "Draft uploaded under " + lawLabel(law) + " — visible on the Drafting Desk.", true);
+    $("tplTitle").value = ""; $("tplContent").value = ""; $("tplNote").value = ""; $("tplFile").value = "";
     renderTemplates();
+  }
+
+  /* ---------- bare-act sections ---------- */
+  function initActForm() {
+    const acts = allActs();
+    $("actName").innerHTML = '<option value="">— Choose the act —</option>' +
+      acts.map((t) => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("");
+    $("actFilter").addEventListener("change", renderActSections);
+  }
+  function secSort(a, b) {
+    const na = parseFloat(a.no), nb = parseFloat(b.no);
+    if (!isNaN(na) && !isNaN(nb) && na !== nb) return na - nb;
+    return String(a.no).localeCompare(String(b.no), undefined, { numeric: true });
+  }
+  function renderActSections() {
+    const list = $("actList");
+    const all = window.CCStore.getActSections();
+    const filter = $("actFilter");
+    const want = filter.value;
+    const acts = Array.from(new Set(all.map((x) => x.act))).sort();
+    filter.innerHTML = '<option value="">All acts (' + all.length + ' sections)</option>' +
+      acts.map((a) => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join("");
+    filter.value = acts.includes(want) ? want : "";
+    const items = all.filter((x) => !filter.value || x.act === filter.value).sort((a, b) => a.act.localeCompare(b.act) || secSort(a, b));
+    if (!items.length) {
+      list.innerHTML = '<p style="color:var(--ink-soft)">No sections written yet.</p>';
+      return;
+    }
+    list.innerHTML = items.map((x) => `
+      <div class="admin-list-item">
+        <h4>S. ${escapeHtml(x.no)} — ${escapeHtml(x.title)}</h4>
+        <p><span class="chip">${escapeHtml(x.act)}</span>${x.chapter ? " " + escapeHtml(x.chapter) : ""}</p>
+        <div class="row-actions">
+          <button class="btn btn-outline btn-sm" type="button" data-prev="act-${x.id}">Text / hide</button>
+          <button class="btn btn-outline btn-sm" type="button" data-del="act-${x.id}" style="color:var(--danger);border-color:var(--danger)">Delete</button>
+        </div>
+        <div class="preview" id="act-${x.id}" hidden></div>
+      </div>`).join("");
+    items.forEach((x) => { const el = $("act-" + x.id); if (el) el.textContent = x.text || ""; });
+  }
+  function addActSection() {
+    const act = $("actName").value;
+    const chapter = $("actChapter").value.trim();
+    const no = $("actSecNo").value.trim();
+    const title = $("actSecTitle").value.trim();
+    const text = $("actSecText").value.trim();
+    if (!act || !no || !title || !text) { msg($("actMsg"), "Act, section number, heading and text are required.", false); return; }
+    window.CCStore.saveActSection({ id: window.CCStore.uid(), act, chapter, no, title, text, addedAt: Date.now() });
+    msg($("actMsg"), "Section " + no + " added to " + act + " — visible on Bare Acts.", true);
+    $("actSecNo").value = ""; $("actSecTitle").value = ""; $("actSecText").value = "";
+    renderActSections();
   }
 
   /* ---------- judgments ---------- */
@@ -173,6 +277,13 @@
       const id = del.dataset.del.split("-").slice(1).join("-");
       if (kind === "tpl") { window.CCStore.removeTemplate(id); renderTemplates(); }
       if (kind === "judge") { window.CCStore.removeJudgment(id); renderJudgments(); }
+      if (kind === "act") { window.CCStore.removeActSection(id); renderActSections(); }
+    });
+    document.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-pdf]");
+      if (!b || !window.CCPreview) return;
+      const t = window.CCStore.getTemplates().find((x) => x.id === b.dataset.pdf);
+      if (t) window.CCPreview.open(t.title, t.content, lawLabel(t.law || "general") + (t.act ? " · " + t.act : ""));
     });
     document.addEventListener("click", (e) => {
       const pv = e.target.closest("[data-prev]");
@@ -180,7 +291,7 @@
       const el = $(pv.dataset.prev);
       if (!el) return;
       el.hidden = !el.hidden;
-      pv.textContent = el.hidden ? "Preview / hide" : "Hide preview";
+      pv.textContent = el.hidden ? "Text / hide" : "Hide text";
     });
   }
 
@@ -207,6 +318,7 @@
   /* ---------- render all lists ---------- */
   function renderLists() {
     renderTemplates();
+    renderActSections();
     renderJudgments();
   }
 
@@ -217,6 +329,9 @@
     $("loginUser").addEventListener("keydown", (e) => { if (e.key === "Enter") tryLogin(); });
     $("tplAddBtn").addEventListener("click", addTemplate);
     $("jAddBtn").addEventListener("click", addJudgment);
+    $("actAddBtn").addEventListener("click", addActSection);
+    initDraftForm();
+    initActForm();
     $("changePwBtn").addEventListener("click", changePassword);
     $("logoutBtn").addEventListener("click", () => { setLoggedIn(null); showLogin(); });
     initTabs();

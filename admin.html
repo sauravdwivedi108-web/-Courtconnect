@@ -53,7 +53,11 @@
     <div class="container">
       <span class="eyebrow">Admin</span>
       <h1>Manage site content</h1>
-      <p class="lead">Add your own drafting templates and judgments — they appear instantly on the Drafting Desk and Landmark Judgments pages.</p>
+      <ul class="brief lead" style="color:inherit">
+        <li>Upload drafts under the law they belong to; they appear on the Drafting Desk grouped by law</li>
+        <li>Write bare-act sections; they appear under each act on the Bare Acts page</li>
+        <li>Add judgments for the Landmark Judgments page</li>
+      </ul>
     </div>
   </section>
 
@@ -85,7 +89,8 @@
         </div>
 
         <div class="admin-tabs" role="tablist">
-          <button type="button" class="active" data-tab="templates">Drafting Templates</button>
+          <button type="button" class="active" data-tab="templates">Drafts (by law)</button>
+          <button type="button" data-tab="acts">Bare Acts</button>
           <button type="button" data-tab="judgments">Judgments</button>
           <button type="button" data-tab="settings">Settings</button>
         </div>
@@ -93,24 +98,77 @@
         <!-- TEMPLATES TAB -->
         <div class="admin-tab" id="tabTemplates">
           <div class="admin-card">
-            <h3>Add a drafting template</h3>
+            <h3>Upload a draft</h3>
             <label class="admin-field">
-              <span>Template title</span>
-              <input type="text" id="tplTitle" placeholder="e.g., Agreement for Sale of Property">
+              <span>Law it belongs to *</span>
+              <select id="tplLaw"></select>
             </label>
             <label class="admin-field">
-              <span>Document text (fill blanks with ____)</span>
-              <textarea id="tplContent" placeholder="THIS AGREEMENT made on ____ ..."></textarea>
+              <span>Act / statute (optional)</span>
+              <select id="tplAct"><option value="">— Not specific to one act —</option></select>
+            </label>
+            <label class="admin-field">
+              <span>Also list under library topic (optional)</span>
+              <select id="tplTopic"><option value="">— None —</option></select>
+            </label>
+            <label class="admin-field">
+              <span>Draft title *</span>
+              <input type="text" id="tplTitle" placeholder="e.g., Bail application under S.480 BNSS">
+            </label>
+            <label class="admin-field">
+              <span>Document text * (fill blanks with ____) — or load a .txt file</span>
+              <textarea id="tplContent" placeholder="IN THE COURT OF ____ ..."></textarea>
+              <input type="file" id="tplFile" accept=".txt,text/plain" style="margin-top:8px">
             </label>
             <label class="admin-field">
               <span>Admin note (optional)</span>
               <input type="text" id="tplNote" placeholder="e.g., Stamp duty: Rs. ___">
             </label>
+            <div class="card-actions" style="margin-bottom:8px">
+              <button class="btn btn-outline" id="tplPreviewBtn" type="button">👁 Preview PDF</button>
+            </div>
             <button class="btn btn-primary" id="tplAddBtn" type="button">Add template</button>
             <div id="tplMsg"></div>
           </div>
-          <h3 style="margin:26px 0 10px">Custom templates</h3>
+          <div class="law-filter" style="margin-top:26px">
+            <h3 style="margin:0">Uploaded drafts</h3>
+            <select class="lib-select" id="tplFilter" aria-label="Filter uploaded drafts by law"></select>
+          </div>
           <div id="tplList"></div>
+        </div>
+
+        <!-- BARE ACTS TAB -->
+        <div class="admin-tab" id="tabActs" hidden>
+          <div class="admin-card">
+            <h3>Add a bare-act section</h3>
+            <label class="admin-field">
+              <span>Act *</span>
+              <select id="actName"></select>
+            </label>
+            <label class="admin-field">
+              <span>Chapter (optional)</span>
+              <input type="text" id="actChapter" placeholder="e.g., Chapter II — Of Contracts, Voidable Contracts and Void Agreements">
+            </label>
+            <label class="admin-field">
+              <span>Section number *</span>
+              <input type="text" id="actSecNo" placeholder="e.g., 10">
+            </label>
+            <label class="admin-field">
+              <span>Section heading *</span>
+              <input type="text" id="actSecTitle" placeholder="e.g., What agreements are contracts">
+            </label>
+            <label class="admin-field">
+              <span>Section text *</span>
+              <textarea id="actSecText" placeholder="All agreements are contracts if they are made by the free consent of parties ..."></textarea>
+            </label>
+            <button class="btn btn-primary" id="actAddBtn" type="button">Add section</button>
+            <div id="actMsg"></div>
+          </div>
+          <div class="law-filter" style="margin-top:26px">
+            <h3 style="margin:0">Sections written</h3>
+            <select class="lib-select" id="actFilter" aria-label="Filter sections by act"></select>
+          </div>
+          <div id="actList"></div>
         </div>
 
         <!-- JUDGMENTS TAB -->
@@ -172,6 +230,8 @@
 
 <script src="assets/js/data.js"></script>
 <script src="assets/js/main.js"></script>
-<script src="assets/js/admin.js?v=2"></script>
+<script src="assets/js/drafts-catalog.js"></script>
+<script src="assets/js/draft-preview.js"></script>
+<script src="assets/js/admin.js?v=3"></script>
 </body>
 </html>

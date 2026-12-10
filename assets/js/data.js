@@ -5,28 +5,65 @@
    ============================================================ */
 "use strict";
 
-/* ---------- Delhi District Courts (11 districts) ---------- */
+/* ---------- Delhi District Courts (11 districts) ----------
+   Displayed court-first: "Patiala House Courts, New Delhi District".
+   `slug` drives district.html?d=<slug> (per-district features page). */
 const DISTRICTS = [
-  { name: "Central",     complex: "Tis Hazari",  url: "https://centraldelhi.dcourts.gov.in" },
-  { name: "West",        complex: "Tis Hazari",  url: "https://westdelhi.dcourts.gov.in" },
-  { name: "East",        complex: "Karkardooma", url: "https://eastdelhi.dcourts.gov.in" },
-  { name: "North-East",  complex: "Karkardooma", url: "https://northeastdelhi.dcourts.gov.in" },
-  { name: "Shahdara",   complex: "Karkardooma", url: "https://shahdara.dcourts.gov.in" },
-  { name: "New Delhi",   complex: "Patiala House", url: "https://newdelhi.dcourts.gov.in" },
-  { name: "North",       complex: "Rohini",      url: "https://northdelhi.dcourts.gov.in" },
-  { name: "North-West",  complex: "Rohini",      url: "https://rohini.dcourts.gov.in" },
-  { name: "South",       complex: "Saket",       url: "https://southdelhi.dcourts.gov.in" },
-  { name: "South-East",  complex: "Saket",       url: "https://southeastdelhi.dcourts.gov.in" },
-  { name: "South-West",  complex: "Dwarka",      url: "https://southwestdelhi.dcourts.gov.in" }
+  { slug: "central",    name: "Central",    complex: "Tis Hazari",    url: "https://centraldelhi.dcourts.gov.in" },
+  { slug: "west",       name: "West",       complex: "Tis Hazari",    url: "https://westdelhi.dcourts.gov.in" },
+  { slug: "new-delhi",  name: "New Delhi",  complex: "Patiala House", url: "https://newdelhi.dcourts.gov.in" },
+  { slug: "east",       name: "East",       complex: "Karkardooma",   url: "https://eastdelhi.dcourts.gov.in" },
+  { slug: "north-east", name: "North-East", complex: "Karkardooma",   url: "https://northeastdelhi.dcourts.gov.in" },
+  { slug: "shahdara",   name: "Shahdara",   complex: "Karkardooma",   url: "https://shahdara.dcourts.gov.in" },
+  { slug: "north",      name: "North",      complex: "Rohini",        url: "https://northdelhi.dcourts.gov.in" },
+  { slug: "north-west", name: "North-West", complex: "Rohini",        url: "https://rohini.dcourts.gov.in" },
+  { slug: "south",      name: "South",      complex: "Saket",         url: "https://southdelhi.dcourts.gov.in" },
+  { slug: "south-east", name: "South-East", complex: "Saket",         url: "https://southeastdelhi.dcourts.gov.in" },
+  { slug: "south-west", name: "South-West", complex: "Dwarka",        url: "https://southwestdelhi.dcourts.gov.in" }
 ];
 
-/* Per-service deep paths inside each district website (official template) */
+/* "Patiala House Courts, New Delhi" — court name first, then its district */
+function districtLabel(d) { return d.complex + " Courts, " + d.name; }
+
+/* Per-service deep paths inside each district website (official eCourts S3WaaS template) */
 const DISTRICT_PATHS = {
   judges: "/list-of-judges",
   onLeave: "/judges-on-leave/",
   duty: "/duty-magistrate",
   bail: "/duty-magistrate" /* bail rosters are published under duty/roster notices */
 };
+
+/* ---------- Per-district features (shown on district.html, one card each) ----------
+   Each feature opens the matching page on the selected district's own website. */
+const DISTRICT_FEATURES = [
+  { group: "Case Status", icon: "⚖️", items: [
+    { t: "By Case Number", p: "/case-status-search-by-case-number/", b: ["Case type, number and year", "Shows stage, next date, court and history"] },
+    { t: "By Filing Number", p: "/case-status-search-by-filing-number/", b: ["Track a case before registration", "Filing number and year"] },
+    { t: "By FIR Number", p: "/case-status-search-by-fir-number/", b: ["Police station, FIR number and year", "Criminal matters arising from the FIR"] },
+    { t: "By Party Name", p: "/case-status-search-by-petitioner-respondent/", b: ["Petitioner or respondent name", "Filter by year and pending/disposed"] },
+    { t: "By Advocate Name", p: "/case-status-search-by-advocate-name/", b: ["All cases of an advocate in the district", "Useful for your daily diary"] },
+    { t: "By Act", p: "/case-status-search-by-act-type/", b: ["Cases under a particular Act and section", "e.g., NI Act S.138, BNS"] },
+    { t: "By Case Type", p: "/case-status-search-by-case-type/", b: ["All cases of one case type", "Filter by year and status"] },
+    { t: "By CNR (all India)", url: "https://services.ecourts.gov.in/ecourtindia_v6/", b: ["16-digit CNR from the case file", "Opens the national eCourts portal"] }
+  ]},
+  { group: "Court Orders", icon: "📜", items: [
+    { t: "Orders by Case Number", p: "/court-orders-search-by-case-number/", b: ["Daily orders and final orders", "Download as PDF"] },
+    { t: "Orders by Order Date", p: "/court-orders-search-by-order-date/", b: ["All orders passed on a date", "Pick court establishment"] }
+  ]},
+  { group: "Cause List", icon: "📋", items: [
+    { t: "Cause List / Daily Board", p: "/cause-list-%e2%81%84-daily-board/", b: ["Day-wise list for every court room", "Civil and criminal side"] }
+  ]},
+  { group: "Judges & Rosters", icon: "🧑‍⚖️", items: [
+    { t: "Judges List", p: DISTRICT_PATHS.judges, b: ["District & Sessions Judge, ASJs, CJM/ACJMs", "Court room numbers"] },
+    { t: "Judges on Leave", p: DISTRICT_PATHS.onLeave, b: ["Who is on leave today", "Dates and link officer"] },
+    { t: "Duty Magistrate Roster", p: DISTRICT_PATHS.duty, b: ["Regular, evening and weekend duty", "Jail and remand duty"] },
+    { t: "Bail Roster", p: DISTRICT_PATHS.bail, b: ["Bail duty courts for the month", "Published with duty rosters"] }
+  ]},
+  { group: "Other Services", icon: "🔗", items: [
+    { t: "Caveat Search", p: "/caveat-search/", b: ["Check if a caveat is filed", "Search by party or case"] },
+    { t: "District Home Page", p: "/", b: ["Notices, circulars and VC links", "Everything else the district publishes"] }
+  ]}
+];
 
 /* ---------- District court services (Lawyers 4 Lawyers) ---------- */
 const DISTRICT_SERVICES = [
@@ -68,29 +105,48 @@ const DISTRICT_SERVICES = [
   }
 ];
 
-/* ---------- High Court of Delhi services (redirects to DHC pages) ---------- */
+/* ---------- High Court of Delhi services (each opens the SPECIFIC feature page, never the DHC home page) ---------- */
 const HC_SERVICES = [
-  { icon: "📤", title: "E-Filing Portal", desc: "File new cases, applications, replies and caveats online in the Delhi High Court.", url: "https://dhcefiling.nic.in/eFiling/", note: "Official: DHC e-Filing Management System" },
-  { icon: "🎫", title: "E-Gate Pass", desc: "Register online for a visitor gate pass to enter the Delhi High Court premises.", url: "https://www.evisitordhc.gov.in/evisitordhcweb/", note: "Official: e-Visitor Pass, DHC" },
-  { icon: "📜", title: "Orders", desc: "Search daily orders and orders in a case by case number / type / year.", url: "https://delhihighcourt.nic.in/app/case-number", note: "Official: DHC — Orders by Case Number" },
-  { icon: "🔎", title: "Judgment Search", desc: "Search Delhi High Court judgments by date-wise listing or by case number.", url: "https://delhihighcourt.nic.in/app/judgement-dates-wise", note: "Official: DHC — Judgments (Date-wise)" },
-  { icon: "📆", title: "Daily Cause List", desc: "Online and PDF cause lists of all benches sitting in the Delhi High Court.", url: "http://delhihighcourt.nic.in/web/cause-lists", note: "Official: DHC Cause Lists" },
-  { icon: "🖥️", title: "Physical Display Board", desc: "Live display board of court-hall proceedings, item numbers and VC links (auto-refresh).", url: "https://delhihighcourt.nic.in/app/physical-display-board", note: "Official: DHC Physical Display Board" },
-  { icon: "🗓️", title: "Judges' Roster", desc: "Current roster of sitting of the Hon'ble Judges of the Delhi High Court, with archive.", url: "https://www.delhihighcourt.nic.in/web/judges/current?page=0", note: "Official: DHC Judges' Roster" },
-  { icon: "🔗", title: "Court Links", desc: "Official DHC links — e-Inspection, e-True Copy, e-DHCR, e-RTI, Gazette, eSCR and more.", url: "https://delhihighcourt.nic.in/web/links", note: "Official: DHC Important Links" }
+  { icon: "⚖️", title: "Case Status", desc: "Case status by case type, number and year.", b: ["Search by case type, number and year", "Shows listing dates, orders and status"], url: "https://delhihighcourt.nic.in/app/get-case-type-status", btn: "Check case status", note: "Official: DHC Case Status" },
+  { icon: "🔢", title: "Case Status by Diary No.", desc: "Status of a fresh filing by diary number.", b: ["For fresh filings not yet registered", "Diary number and year"], url: "https://delhihighcourt.nic.in/app/diary-no-wise-status", btn: "Search diary no.", note: "Official: DHC Diary-No-wise Status" },
+  { icon: "👥", title: "Case Status by Party Name", desc: "Status of cases by petitioner or respondent name.", b: ["Petitioner or respondent name", "Filter by year and pending/disposed"], url: "https://delhihighcourt.nic.in/app/party-name-wise-status", btn: "Search by party", note: "Official: DHC Party-Name-wise Status" },
+  { icon: "📤", title: "E-Filing Portal", desc: "File new cases, applications, replies and caveats online in the Delhi High Court.", b: ["Main cases, applications, replies, caveats", "Needs DHC e-filing login"], url: "https://dhcefiling.nic.in/eFiling/", btn: "Go to e-Filing", note: "Official: DHC e-Filing Management System" },
+  { icon: "🎫", title: "E-Gate Pass", desc: "Register online for a visitor gate pass to enter the Delhi High Court premises.", b: ["Visitor pass for litigants and visitors", "Register once, apply per visit"], url: "https://www.evisitordhc.gov.in/evisitordhcweb/", btn: "Apply for gate pass", note: "Official: e-Visitor Pass, DHC" },
+  { icon: "📜", title: "Orders", desc: "Search daily orders and orders in a case by case number / type / year.", b: ["Daily orders in a case", "Search by case type, number, year"], url: "https://delhihighcourt.nic.in/app/case-number", btn: "Search orders", note: "Official: DHC — Orders by Case Number" },
+  { icon: "🔎", title: "Judgment Search", desc: "Search Delhi High Court judgments by date-wise listing or by case number.", b: ["Date-wise judgment listing", "Latest pronouncements daily"], url: "https://delhihighcourt.nic.in/app/judgement-dates-wise", btn: "Search judgments", note: "Official: DHC — Judgments (Date-wise)" },
+  { icon: "📆", title: "Daily Cause List", desc: "Online and PDF cause lists of all benches sitting in the Delhi High Court.", b: ["Regular, supplementary and advance lists", "PDF for every bench"], url: "https://delhihighcourt.nic.in/web/cause-lists/cause-list", btn: "View cause lists", note: "Official: DHC Cause Lists" },
+  { icon: "🖥️", title: "Physical Display Board", desc: "Live display board of court-hall proceedings, item numbers and VC links (auto-refresh).", b: ["Live item number in every court", "VC links, auto-refresh"], url: "https://delhihighcourt.nic.in/app/physical-display-board", btn: "Open display board", note: "Official: DHC Physical Display Board" },
+  { icon: "🗓️", title: "Judges' Roster", desc: "Current roster of sitting of the Hon'ble Judges of the Delhi High Court, with archive.", b: ["Current sitting roster of benches", "Archive of previous rosters"], url: "https://delhihighcourt.nic.in/web/judges/current?page=0", btn: "View roster", note: "Official: DHC Judges' Roster" }
 ];
 
-/* ---------- Supreme Court of India services ---------- */
+/* ---------- Supreme Court of India services (specific feature pages) ---------- */
 const SC_SERVICES = [
-  { icon: "🏛️", title: "Court List / Daily Orders", desc: "Daily orders of the Supreme Court — court-wise, diary-no-wise and case-no-wise.", url: "https://www.sci.gov.in/daily-orders/", note: "Official: Supreme Court of India" },
-  { icon: "🖥️", title: "Physical Display Board", desc: "Live display boards of the Supreme Court courtrooms.", url: "https://www.sci.gov.in/display-boards/", note: "Official: SCI Display Boards" },
-  { icon: "🎫", title: "E-Gate Pass", desc: "SuSwagatam — apply online for e-passes to enter the Supreme Court complex.", url: "https://suswagatam.sci.gov.in/", note: "Official: SuSwagatam (SCI)" },
-  { icon: "🧮", title: "Court Fees Calculator", desc: "Calculate court fees payable in Supreme Court matters.", url: "https://www.sci.gov.in/court-fees-calculator/", note: "Official: SCI Court Fees Calculator" },
-  { icon: "📢", title: "Notices & Circulars", desc: "Latest notices, circulars, listing notices and practice directions of the Registry.", url: "https://www.sci.gov.in/notices-and-circulars/", note: "Official: SCI Notices & Circulars" },
-  { icon: "📚", title: "Judgments & Orders", desc: "Verdict Finder — free-text search of Supreme Court judgments & orders (eSCR also available).", url: "https://verdictfinder.sci.gov.in/elk_frontend/index.php", note: "Official: Verdict Finder (SCI)" },
-  { icon: "📆", title: "Cause List", desc: "Cause lists at a glance — miscellaneous, regular, chamber and weekly lists.", url: "https://www.sci.gov.in/cause-list/", note: "Official: SCI Cause List" },
-  { icon: "⚖️", title: "Case Status", desc: "Check case status by case number, diary number, party name, AOR code or caveat.", url: "https://www.sci.gov.in/case-status-case-no/", note: "Official: SCI Case Status" }
+  { icon: "⚖️", title: "Case Status", desc: "Check case status by case number, diary number, party name, AOR code or caveat.", b: ["By case number, diary number or party", "AOR code and caveat search"], url: "https://www.sci.gov.in/case-status-case-no/", btn: "Check case status", note: "Official: SCI Case Status" },
+  { icon: "🏛️", title: "Daily Orders", desc: "Daily orders of the Supreme Court — court-wise, diary-no-wise and case-no-wise.", b: ["Court-wise, diary-no-wise, case-no-wise", "Download order PDFs"], url: "https://www.sci.gov.in/daily-orders/", btn: "Open daily orders", note: "Official: Supreme Court of India" },
+  { icon: "📆", title: "Cause List", desc: "Cause lists at a glance — miscellaneous, regular, chamber and weekly lists.", b: ["Miscellaneous, regular and chamber lists", "Weekly and advance lists"], url: "https://www.sci.gov.in/cause-list/", btn: "Open cause lists", note: "Official: SCI Cause List" },
+  { icon: "🖥️", title: "Physical Display Board", desc: "Live display boards of the Supreme Court courtrooms.", b: ["Live item number in each court", "Updated in real time on court days"], url: "https://www.sci.gov.in/display-boards/", btn: "Open display boards", note: "Official: SCI Display Boards" },
+  { icon: "📡", title: "Live Streaming", desc: "Watch Supreme Court proceedings live.", b: ["Live proceedings of all courts", "Official SCI streaming platform"], url: "https://appstreaming.sci.gov.in/", btn: "Watch live", note: "Official: SCI Live Streaming" },
+  { icon: "📚", title: "Judgments & Orders", desc: "Verdict Finder — free-text search of Supreme Court judgments & orders (eSCR also available).", b: ["Free-text judgment search", "eSCR reports also available"], url: "https://verdictfinder.sci.gov.in/elk_frontend/index.php", url2: "https://scr.sci.gov.in/", btn: "Verdict Finder", btn2: "eSCR", note: "Official: Verdict Finder (SCI)" },
+  { icon: "🎫", title: "E-Gate Pass", desc: "SuSwagatam — apply online for e-passes to enter the Supreme Court complex.", b: ["Advocates, litigants and visitors", "Register on SuSwagatam"], url: "https://suswagatam.sci.gov.in/", btn: "Open SuSwagatam", note: "Official: SuSwagatam (SCI)" },
+  { icon: "🧮", title: "Court Fees Calculator", desc: "Calculate court fees payable in Supreme Court matters.", b: ["Court fee for SC filings", "Official calculator"], url: "https://www.sci.gov.in/court-fees-calculator/", btn: "Open calculator", note: "Official: SCI Court Fees Calculator" },
+  { icon: "📢", title: "Notices & Circulars", desc: "Latest notices, circulars, listing notices and practice directions of the Registry.", b: ["Listing notices and circulars", "Practice directions of the Registry"], url: "https://www.sci.gov.in/notices-and-circulars/", btn: "View notices", note: "Official: SCI Notices & Circulars" }
 ];
+
+/* Renders HC_SERVICES / SC_SERVICES as cards with bullet briefs */
+function renderServiceCards(hostId, list) {
+  var host = document.getElementById(hostId);
+  if (!host) return;
+  host.innerHTML = list.map(function (s) {
+    return '<article class="svc-card">' +
+      '<span class="svc-icon" aria-hidden="true">' + s.icon + '</span>' +
+      '<h3>' + s.title + '</h3>' +
+      '<ul class="brief">' + s.b.map(function (li) { return '<li>' + li + '</li>'; }).join("") + '</ul>' +
+      '<div class="card-actions">' +
+        '<a class="btn btn-navy btn-sm" href="' + s.url + '" target="_blank" rel="noopener">' + s.btn + ' <span class="icon-ext"></span></a>' +
+        (s.url2 ? '<a class="btn btn-outline btn-sm" href="' + s.url2 + '" target="_blank" rel="noopener">' + s.btn2 + ' <span class="icon-ext"></span></a>' : '') +
+      '</div></article>';
+  }).join("");
+}
 
 /* ---------- Education: Bare Acts library ---------- */
 const BARE_ACTS = [
@@ -299,38 +355,122 @@ const VIVA = [
   { cat: "Misc.", q: "What is a 'caveat'?", a: "S. 148A CPC — a notice/appearance to ensure no grant/order passes without hearing the caveator; valid for 90 days." }
 ];
 
-/* ---------- Education: video channels & topics ---------- */
+/* ---------- Education: video channels & subject-wise lectures ----------
+   Channel links use permanent YouTube channel IDs (not @handles, which change
+   and broke earlier). Where an ID is not verified, the link is a YouTube
+   channel search for the exact channel name, which always resolves. */
+const YT_SEARCH = "https://www.youtube.com/results?search_query=";
+const YT_CHANNEL_SEARCH = function (name) { return YT_SEARCH + encodeURIComponent(name) + "&sp=EgIQAg%253D%253D"; };
+
 const VIDEO_CHANNELS = [
-  { name: "Delhi High Court — Official YouTube", url: "https://www.youtube.com/@DelhiHighCourt" },
-  { name: "Supreme Court of India — Official YouTube", url: "https://www.youtube.com/@SupremeCourtOfIndia" },
-  { name: "e-Committee, Supreme Court of India", url: "https://www.youtube.com/@eCommitteeSCI" },
-  { name: "LegalEdge — judicial services prep", url: "https://www.youtube.com/@LegalEdgeCLATCoaching" },
-  { name: "StudyIQ Judiciary / Law", url: "https://www.youtube.com/@StudyIQJudiciary" },
-  { name: "Unacademy Judiciary (free lectures)", url: "https://www.youtube.com/@UnacademyJudiciary" },
-  { name: "Drishti Judiciary", url: "https://www.youtube.com/@DrishtiJudiciary" },
-  { name: "Law Guru / legal explainers", url: "https://www.youtube.com/@LawGuruOfficial" }
+  { name: "Judiciary World by Unacademy", b: ["Daily free judiciary classes", "Full syllabus, strategy and notifications"], url: "https://www.youtube.com/channel/UClg_S5hD9NpreIdQpam_f1g" },
+  { name: "Unacademy — Judiciary (PCS-J) courses", b: ["Structured judiciary courses", "Educators and batches on Unacademy"], url: "https://unacademy.com/goal/judiciary-pcs-j/CKTCQ" },
+  { name: "Drishti Judiciary", b: ["Legal concepts explained simply", "Bare-act and SC judgment explainers"], url: "https://www.youtube.com/channel/UCZsI8rRhy3ZUdDYux8Nsnrw" },
+  { name: "Supreme Court — Live Streaming", b: ["Watch live SC proceedings", "Official SCI platform"], url: "https://appstreaming.sci.gov.in/" },
+  { name: "StudyIQ Judiciary", b: ["Judiciary exam lectures", "Opens YouTube channel search"], url: YT_CHANNEL_SEARCH("StudyIQ Judiciary") },
+  { name: "LegalEdge Judiciary", b: ["Judiciary and law-entrance prep", "Opens YouTube channel search"], url: YT_CHANNEL_SEARCH("LegalEdge Judiciary") }
 ];
 
-const VIDEO_TOPICS = [
-  "landmark judgments supreme court india",
-  "article 21 right to life lectures",
-  "bail law india BNSS lectures",
-  "criminal procedure BNSS 2023",
-  "evidence act BSA 2023 lectures",
-  "transfer of property act lectures",
-  "family law hindu marriage act",
-  "judicial service prelims mock test",
-  "judicial mains answer writing",
-  "viva voce judiciary preparation",
-  "constitution of india articles explained",
-  "code of civil procedure 1908 lectures"
+/* Specific lectures per subject — each opens a precise YouTube search */
+const VIDEO_SUBJECTS = [
+  { id: "constitution", subject: "Constitution of India", icon: "🏛️", topics: [
+    { t: "Article 21 — Maneka Gandhi & due process", q: "Article 21 Maneka Gandhi case lecture judiciary" },
+    { t: "Basic structure — Kesavananda Bharati", q: "basic structure doctrine Kesavananda Bharati lecture" },
+    { t: "Writs — Article 32 and Article 226", q: "writs article 32 226 habeas corpus mandamus certiorari lecture" },
+    { t: "Article 14 — reasonable classification", q: "article 14 reasonable classification arbitrariness lecture" },
+    { t: "Article 19 — freedoms and restrictions", q: "article 19 reasonable restrictions lecture judiciary" }
+  ]},
+  { id: "bns", subject: "Criminal Law — BNS 2023 (IPC)", icon: "⚖️", topics: [
+    { t: "BNS vs IPC — key changes", q: "BNS 2023 vs IPC key changes lecture" },
+    { t: "Culpable homicide vs murder (BNS 100–101)", q: "culpable homicide vs murder BNS 100 101 lecture" },
+    { t: "General exceptions & private defence", q: "general exceptions private defence BNS lecture" },
+    { t: "Offences against property — theft, extortion, robbery", q: "theft extortion robbery dacoity BNS lecture" }
+  ]},
+  { id: "bnss", subject: "Criminal Procedure — BNSS 2023 (CrPC)", icon: "🚔", topics: [
+    { t: "Bail — BNSS 478, 480, 482, 483", q: "bail provisions BNSS 478 480 482 483 lecture" },
+    { t: "Arrest — BNSS 35 and Arnesh Kumar", q: "arrest BNSS section 35 Arnesh Kumar lecture" },
+    { t: "FIR and Zero FIR — BNSS 173", q: "FIR zero FIR BNSS 173 lecture" },
+    { t: "Charge, trial and summary trial", q: "charge trial summary trial BNSS lecture" }
+  ]},
+  { id: "bsa", subject: "Evidence — BSA 2023", icon: "🔍", topics: [
+    { t: "Electronic evidence — BSA 63 (old 65B)", q: "electronic evidence BSA section 63 65B lecture" },
+    { t: "Confessions — BSA 22–24", q: "confession BSA 2023 section 22 23 lecture" },
+    { t: "Dying declaration", q: "dying declaration BSA lecture judiciary" },
+    { t: "Burden of proof and presumptions", q: "burden of proof presumptions BSA lecture" }
+  ]},
+  { id: "cpc", subject: "Civil Procedure — CPC 1908", icon: "📑", topics: [
+    { t: "Res judicata — Section 11", q: "res judicata section 11 CPC lecture" },
+    { t: "Temporary injunction — Order 39", q: "temporary injunction order 39 CPC lecture" },
+    { t: "Rejection of plaint — Order 7 Rule 11", q: "order 7 rule 11 CPC rejection of plaint lecture" },
+    { t: "Execution of decree — Order 21", q: "execution of decree order 21 CPC lecture" }
+  ]},
+  { id: "contract-property", subject: "Contract, Specific Relief & Property", icon: "🏠", topics: [
+    { t: "Offer, acceptance and consideration", q: "offer acceptance consideration Indian Contract Act lecture" },
+    { t: "Specific performance — Specific Relief Act", q: "specific performance Specific Relief Act 2018 amendment lecture" },
+    { t: "Transfer of Property — sale, mortgage, lease", q: "Transfer of Property Act sale mortgage lease lecture" },
+    { t: "Limitation Act — key articles", q: "Limitation Act 1963 important articles lecture" }
+  ]},
+  { id: "family", subject: "Family & Personal Law", icon: "👪", topics: [
+    { t: "Hindu Marriage Act — divorce (S.13)", q: "Hindu Marriage Act section 13 divorce grounds lecture" },
+    { t: "Hindu Succession Act — 2005 amendment", q: "Hindu Succession Act 2005 amendment coparcenary lecture" },
+    { t: "Muslim law — marriage, dower, talaq", q: "Muslim law marriage dower talaq lecture judiciary" },
+    { t: "Maintenance — BNSS 144 (old CrPC 125)", q: "maintenance BNSS 144 CrPC 125 lecture" }
+  ]},
+  { id: "exam", subject: "Judicial Services — Prelims, Mains & Viva", icon: "🎓", topics: [
+    { t: "Prelims strategy and previous papers", q: "judiciary prelims strategy previous year paper analysis" },
+    { t: "Mains answer writing", q: "judiciary mains answer writing practice" },
+    { t: "Judgment writing — civil & criminal", q: "judgment writing judiciary mains civil criminal" },
+    { t: "Viva-voce / interview preparation", q: "judiciary interview viva voce preparation mock" }
+  ]}
 ];
+
+/* ---------- Drafts: the law each draft belongs to ----------
+   Used by the Admin panel (upload a draft under its law) and the Drafting Desk
+   (filter the library and uploaded drafts by law). */
+const LAW_CATEGORIES = [
+  { id: "criminal",       label: "Criminal Law (BNS / BNSS / BSA)" },
+  { id: "civil",          label: "Civil Procedure & Pleadings (CPC)" },
+  { id: "constitutional", label: "Constitutional Law & Writs" },
+  { id: "contract",       label: "Contract & Commercial" },
+  { id: "property",       label: "Property & Conveyancing (TPA, Registration)" },
+  { id: "family",         label: "Family & Personal Law" },
+  { id: "company",        label: "Company, Banking & Finance" },
+  { id: "labour",         label: "Labour & Employment" },
+  { id: "tax",            label: "Tax" },
+  { id: "consumer",       label: "Consumer Protection" },
+  { id: "ip-it",          label: "IP & Information Technology" },
+  { id: "motor",          label: "Motor Vehicles / MACT" },
+  { id: "arbitration",    label: "Arbitration & ADR" },
+  { id: "ni",             label: "Negotiable Instruments (S.138)" },
+  { id: "general",        label: "General (affidavits, notices, POA, misc.)" }
+];
+function lawLabel(id) { var l = LAW_CATEGORIES.filter(function (x) { return x.id === id; })[0]; return l ? l.label : "General"; }
+
+/* Library topic (assets/drafts/<slug>.json) → law */
+const TOPIC_LAW = {
+  "acknowledgement": "general", "affidavit": "general", "agreement": "contract", "application": "civil",
+  "appointment": "labour", "apprenticeship": "labour", "arbitration": "arbitration", "assignment": "contract",
+  "banking": "company", "bond": "contract", "civil-pleadings": "civil", "classification-of-offences": "criminal",
+  "company": "company", "composition-deed": "contract", "consumer-protection-act": "consumer", "conveyancing": "property",
+  "copyright": "ip-it", "criminal-pleading": "criminal", "easements": "property", "exchange": "property",
+  "franchisee": "contract", "gift": "property", "guarantee": "contract",
+  "hindu-marriage-act-divorce-maintenance-restitution-of-conjugal-rights": "family",
+  "hire-purchase": "contract", "income-tax": "tax", "indemnity": "contract", "information-technology": "ip-it",
+  "infrastructure-development-and-financing": "company", "labour": "labour", "lease-financing": "company",
+  "matrimonial": "family", "medical-form": "general", "memorandum-of-understanding": "contract",
+  "miscellaneous-deeds": "general", "mortgage-pledge-hypothecation-and-security-document": "property",
+  "motor-vehicle-act": "motor", "negotiable-instrument": "ni", "notice": "general", "partition": "property",
+  "partnership": "contract", "petition": "civil", "plaint-and-written-statement": "civil", "pleadings": "civil",
+  "power-of-attorney": "general", "principle": "general", "release": "property", "rent": "property",
+  "sale": "property", "special-leave-petition": "constitutional", "specific-relief-act": "civil",
+  "trust-wakf-society": "general", "vakalatnama": "general", "will": "family", "writ": "constitutional"
+};
 
 /* ---------- Key portals (footer / resources) ---------- */
 const PORTALS = [
-  { label: "Delhi High Court", url: "https://delhihighcourt.nic.in/web/" },
-  { label: "Delhi District Courts", url: "https://delhidistrictcourts.nic.in/" },
-  { label: "Supreme Court of India", url: "https://www.sci.gov.in/" },
+  { label: "Delhi High Court — Case Status", url: "https://delhihighcourt.nic.in/app/get-case-type-status" },
+  { label: "Delhi District Courts — Case Status", url: "https://services.ecourts.gov.in/ecourtindia_v6/?p=casestatus%2Findex" },
+  { label: "Supreme Court — Case Status", url: "https://www.sci.gov.in/case-status-case-no/" },
   { label: "eCourts Services (national)", url: "https://services.ecourts.gov.in/ecourtindia_v6/" },
   { label: "India Code (official acts)", url: "https://www.indiacode.nic.in/" },
   { label: "Verdict Finder (SCI judgments)", url: "https://verdictfinder.sci.gov.in/elk_frontend/index.php" },

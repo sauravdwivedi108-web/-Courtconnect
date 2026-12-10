@@ -1,9 +1,10 @@
 /* CourtConnect service worker — offline-first cache */
-const CACHE = "courtconnect-v5";
+const CACHE = "courtconnect-v6";
 const CORE = [
   "./",
   "./index.html",
   "./district-courts.html",
+  "./district.html",
   "./high-court.html",
   "./supreme-court.html",
   "./education.html",
@@ -21,6 +22,9 @@ const CORE = [
   "./assets/js/main.js",
   "./assets/js/admin.js",
   "./assets/js/drafts-catalog.js",
+  "./assets/js/draft-library.js",
+  "./assets/js/draft-preview.js",
+  "./assets/js/bare-acts-detail.js",
   "./assets/icons/icon-192.png",
   "./assets/icons/icon-512.png",
   "./assets/icons/apple-touch-icon.png"
