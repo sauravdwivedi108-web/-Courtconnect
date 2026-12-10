@@ -56,24 +56,28 @@
     <div class="container">
       <span class="eyebrow">Watch &amp; learn</span>
       <h1>Topic-wise Videos</h1>
-      <p class="lead">Curated channels you can trust — live court proceedings from the official Supreme Court and Delhi High Court channels, plus established legal-education channels. Then jump straight into a topic search on YouTube.</p>
+      <ul class="brief lead" style="color:inherit">
+        <li>Lectures grouped subject by subject, with specific topics for each section</li>
+        <li>Verified channels: Unacademy, Drishti Judiciary and more</li>
+        <li>Watch Supreme Court proceedings live</li>
+      </ul>
     </div>
   </section>
 
   <section class="section">
     <div class="container">
       <div class="section-head">
+        <span class="eyebrow">Subjects</span>
+        <h2>Specific lectures by subject</h2>
+      </div>
+      <div class="district-switch" id="subjectNav"></div>
+      <div id="videoSubjects"></div>
+
+      <div class="section-head" style="margin-top:56px">
         <span class="eyebrow">Channels</span>
         <h2>Where to learn</h2>
       </div>
       <div class="grid grid-3" id="videoChannels"></div>
-
-      <div class="section-head" style="margin-top:56px">
-        <span class="eyebrow">Topics</span>
-        <h2>One-click topic searches</h2>
-        <p>Opens a YouTube search for that topic — great for lectures, case discussions and exam prep.</p>
-      </div>
-      <div id="videoTopics" style="display:flex;flex-wrap:wrap;gap:10px"></div>
     </div>
   </section>
 </main>
@@ -85,19 +89,27 @@
 <script src="assets/js/main.js"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
+  if (typeof VIDEO_SUBJECTS !== "undefined") {
+    document.getElementById("subjectNav").innerHTML = VIDEO_SUBJECTS.map(function (g) {
+      return '<a class="chip" href="#v-' + g.id + '">' + g.icon + ' ' + g.subject + '</a>';
+    }).join("");
+    document.getElementById("videoSubjects").innerHTML = VIDEO_SUBJECTS.map(function (g) {
+      return '<div class="feature-group" id="v-' + g.id + '"><h2><span aria-hidden="true">' + g.icon + '</span>' + g.subject + '</h2>' +
+        '<div class="grid grid-2">' + g.topics.map(function (x) {
+          return '<a class="svc-card" href="' + YT_SEARCH + encodeURIComponent(x.q) + '" target="_blank" rel="noopener" style="text-decoration:none">' +
+            '<h3 style="font-size:1rem">▶ ' + x.t + '</h3>' +
+            '<span class="btn btn-outline btn-sm">Watch lectures <span class="icon-ext"></span></span></a>';
+        }).join("") + '</div></div>';
+    }).join("");
+  }
   if (typeof VIDEO_CHANNELS !== "undefined") {
     document.getElementById("videoChannels").innerHTML = VIDEO_CHANNELS.map(function (c) {
       return '<a class="svc-card" href="' + c.url + '" target="_blank" rel="noopener" style="text-decoration:none">' +
         '<span class="svc-icon" aria-hidden="true">▶️</span>' +
         '<h3 style="font-size:1rem">' + c.name + '</h3>' +
-        '<span class="btn btn-outline btn-sm">Open channel <span class="icon-ext"></span></span>' +
+        '<ul class="brief">' + c.b.map(function (li) { return '<li>' + li + '</li>'; }).join("") + '</ul>' +
+        '<span class="btn btn-outline btn-sm">Open <span class="icon-ext"></span></span>' +
       '</a>';
-    }).join("");
-  }
-  if (typeof VIDEO_TOPICS !== "undefined") {
-    document.getElementById("videoTopics").innerHTML = VIDEO_TOPICS.map(function (t) {
-      var u = "https://www.youtube.com/results?search_query=" + encodeURIComponent(t);
-      return '<a class="chip" href="' + u + '" target="_blank" rel="noopener" style="text-decoration:none;padding:.5rem 1rem;font-size:.86rem">▶ ' + t + ' <span class="icon-ext"></span></a>';
     }).join("");
   }
 });

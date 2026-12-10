@@ -684,3 +684,38 @@ tbody tr:hover td { background: #faf5e8; }
 /* Let cards shrink to phone width; long values (file names, URLs) wrap inside the row. */
 .grid > .svc-card { min-width: 0; }
 .tag-list li > :not(.t-tag) { min-width: 0; overflow-wrap: anywhere; }
+
+/* ---------- Bullet briefs (replaces paragraph descriptions) ---------- */
+.brief { margin: 0; padding-left: 1.1rem; font-size: .9rem; color: var(--ink-soft); flex: 1; }
+.brief li { margin: 2px 0; line-height: 1.45; }
+.brief li::marker { color: var(--gold-600); }
+
+/* ---------- District pages ---------- */
+.court-card h3 { font-size: 1.08rem; }
+.court-card .court-district { font-size: .82rem; font-weight: 600; color: var(--gold-600); text-transform: uppercase; letter-spacing: .04em; }
+.feature-group { margin-top: 40px; }
+.feature-group h2 { display: flex; align-items: center; gap: 10px; font-size: 1.35rem; }
+.district-switch { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.district-switch a { text-decoration: none; }
+.district-switch a.active { background: var(--navy-800); color: #fff; border-color: var(--navy-800); }
+
+/* ---------- Draft preview (formatted A4 / PDF) ---------- */
+.pdf-backdrop { position: fixed; inset: 0; background: rgba(8, 18, 36, .72); display: none; align-items: center; justify-content: center; z-index: 1200; padding: 16px; }
+.pdf-backdrop.open { display: flex; }
+.pdf-modal { background: var(--card); border-radius: var(--radius); width: min(920px, 100%); height: min(94vh, 1100px); display: flex; flex-direction: column; overflow: hidden; box-shadow: var(--shadow); }
+.pdf-modal-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.pdf-modal-head h3 { margin: 0; font-size: 1.05rem; flex: 1; min-width: 160px; }
+.pdf-modal iframe { flex: 1; width: 100%; border: 0; background: #5b6472; }
+
+/* ---------- Law-wise custom drafts / bare-act sections ---------- */
+.law-filter { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 10px 0 18px; }
+.act-detail { border: 1px solid var(--line); border-radius: 12px; margin: 10px 0; background: var(--card); }
+.act-detail > summary { cursor: pointer; padding: 12px 16px; font-weight: 600; color: var(--navy-800); }
+.act-detail .act-sections { padding: 0 16px 14px; }
+.act-section { border-top: 1px dashed var(--line); padding: 10px 0; }
+.act-section h4 { margin: 0 0 4px; font-size: .98rem; }
+.act-section .sec-text { white-space: pre-wrap; font-family: Georgia, serif; font-size: .92rem; }
+.act-pending { font-size: .85rem; color: var(--ink-soft); font-style: italic; }
+.panel-card .brief { color: #aebfd9; }
+.panel-card .brief li::marker { color: var(--gold-400); }
+.feature-card .brief { margin-bottom: 14px; }

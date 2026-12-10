@@ -66,10 +66,16 @@
       <div class="section-head">
         <span class="eyebrow">Draft library</span>
         <h2>2000+ Legal Drafts</h2>
-        <p>Browse by topic, open a draft, edit it right here, then copy or download the original file (RTF / DOCX).</p>
+        <ul class="brief">
+          <li>Choose the law, then the topic, then open a draft</li>
+          <li>Edit it right here, preview it as a formatted PDF, copy or download the original (RTF / DOCX)</li>
+        </ul>
       </div>
 
       <div class="lib-bar">
+        <select class="lib-select" id="libLaw" aria-label="Filter by law">
+          <option value="">All laws</option>
+        </select>
         <select class="lib-select" id="libTopic" aria-label="Choose draft topic">
           <option value="">All topics (55)</option>
         </select>
@@ -82,6 +88,17 @@
       </div>
       <p class="disclaimer" id="libStatus">Choose a topic above to browse its drafts.</p>
       <div class="draft-grid" id="draftGrid"></div>
+
+      <div id="customDraftsWrap" hidden>
+        <div class="section-head" style="margin-top:64px">
+          <span class="eyebrow">Uploaded by admin</span>
+          <h2>Drafts by law</h2>
+        </div>
+        <div class="law-filter">
+          <select class="lib-select" id="customLaw" aria-label="Filter uploaded drafts by law"></select>
+        </div>
+        <div id="customDrafts"></div>
+      </div>
 
       <div class="section-head" style="margin-top:64px">
         <span class="eyebrow">Quick templates</span>
@@ -1122,6 +1139,7 @@ Schedule 1 — Description of Works / Drawings</div>
       <textarea id="dmText" spellcheck="false" aria-label="Draft text (editable)"></textarea>
       <div class="lib-modal-actions">
         <button class="btn btn-primary" id="dmCopy" type="button">Copy text</button>
+        <button class="btn btn-outline" id="dmPreview" type="button">👁 Preview PDF</button>
         <a class="btn btn-navy" id="dmDownload" href="#" download>⬇ Download original</a>
         <button class="btn btn-outline" id="dmClose2" type="button">Close</button>
       </div>
@@ -1135,6 +1153,7 @@ Schedule 1 — Description of Works / Drawings</div>
 <script src="assets/js/data.js"></script>
 <script src="assets/js/main.js"></script>
 <script src="assets/js/drafts-catalog.js"></script>
+<script src="assets/js/draft-preview.js"></script>
 <script src="assets/js/draft-library.js"></script>
 </body>
 </html>

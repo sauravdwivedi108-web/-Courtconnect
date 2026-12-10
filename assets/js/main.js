@@ -103,7 +103,7 @@ function initDistrictModal() {
     const list = document.getElementById("dmList");
     list.innerHTML = DISTRICTS.map((d) => `
       <a class="district-row" href="${d.url}${state.path}" target="_blank" rel="noopener">
-        <span>${d.name}<small>${d.complex} Courts</small></span>
+        <span>${d.complex} Courts<small>${d.name} District</small></span>
         <span class="di" aria-hidden="true">↗</span>
       </a>`).join("");
     backdrop.classList.add("open");
@@ -226,43 +226,97 @@ window.CCStore = {
   /* custom judgments */
   getJudgments() { return this.get("cc_custom_judgments", []); },
   saveJudgment(j) { const l = this.getJudgments(); l.push(j); this.set("cc_custom_judgments", l); },
-  removeJudgment(id) { this.set("cc_custom_judgments", this.getJudgments().filter(x => x.id !== id)); }
+  removeJudgment(id) { this.set("cc_custom_judgments", this.getJudgments().filter(x => x.id !== id)); },
+  /* bare-act sections written by the admin (shown on Bare Acts) */
+  getActSections() { return this.get("cc_custom_act_sections", []); },
+  saveActSection(a) { const l = this.getActSections(); l.push(a); this.set("cc_custom_act_sections", l); },
+  removeActSection(id) { this.set("cc_custom_act_sections", this.getActSections().filter(x => x.id !== id)); }
 };
 
-/* render custom templates on the Drafting page */
+/* render admin-uploaded drafts on the Drafting page, grouped by the law they belong to */
 function renderCustomTemplates() {
-  const root = document.getElementById("draftRoot");
-  if (!root || !window.CCStore) return;
+  const host = document.getElementById("customDrafts");
+  if (!host || !window.CCStore) return;
   const customs = window.CCStore.getTemplates();
-  customs.forEach((t) => {
-    const div = document.createElement("div");
-    div.className = "tpl";
-    div.id = "tpl-custom-" + t.id;
-    const head = document.createElement("div");
-    head.className = "tpl-head";
-    const h3 = document.createElement("h3");
-    h3.textContent = "Custom · " + (t.title || "Untitled template");
-    const btn = document.createElement("button");
-    btn.className = "btn btn-navy btn-sm";
-    btn.type = "button";
-    btn.dataset.copyTarget = "doc-custom-" + t.id;
-    btn.textContent = "Copy template";
-    head.append(h3, btn);
-    const body = document.createElement("div");
-    body.className = "tpl-body";
-    const doc = document.createElement("div");
-    doc.className = "doc";
-    doc.id = "doc-custom-" + t.id;
-    doc.textContent = t.content || "";
-    body.appendChild(doc);
-    if (t.note) {
-      const note = document.createElement("div");
-      note.className = "tpl-note";
-      note.innerHTML = "<strong>Admin note:</strong> " + escapeHtml(t.note);
-      body.appendChild(note);
-    }
-    div.append(head, body);
-    root.appendChild(div);
+  const wrap = document.getElementById("customDraftsWrap");
+  if (wrap) wrap.hidden = !customs.length;
+  if (!customs.length) return;
+
+  const sel = document.getElementById("customLaw");
+  const laws = (typeof LAW_CATEGORIES !== "undefined" ? LAW_CATEGORIES : []).filter(l => customs.some(t => (t.law || "general") === l.id));
+  if (sel && !sel.dataset.ready) {
+    sel.innerHTML = '<option value="">All laws (' + customs.length + ')</option>' +
+      laws.map(l => '<option value="' + l.id + '">' + escapeHtml(l.label) + ' (' + customs.filter(t => (t.law || "general") === l.id).length + ')</option>').join("");
+    sel.dataset.ready = "1";
+    sel.addEventListener("change", renderCustomTemplates);
+  }
+  const want = sel ? sel.value : "";
+  host.innerHTML = "";
+  laws.filter(l => !want || l.id === want).forEach((l) => {
+    const h = document.createElement("h3");
+    h.className = "law-head";
+    h.style.margin = "26px 0 10px";
+    h.textContent = l.label;
+    host.appendChild(h);
+    customs.filter(t => (t.law || "general") === l.id).forEach((t) => {
+      const div = document.createElement("div");
+      div.className = "tpl";
+      div.id = "tpl-custom-" + t.id;
+      const head = document.createElement("div");
+      head.className = "tpl-head";
+      const h3 = document.createElement("h3");
+      h3.textContent = t.title || "Untitled draft";
+      const prev = document.createElement("button");
+      prev.className = "btn btn-outline btn-sm";
+      prev.type = "button";
+      prev.dataset.previewTarget = "doc-custom-" + t.id;
+      prev.dataset.previewTitle = t.title || "Draft";
+      prev.dataset.previewMeta = l.label + (t.act ? " · " + t.act : "");
+      prev.textContent = "👁 Preview PDF";
+      const btn = document.createElement("button");
+      btn.className = "btn btn-navy btn-sm";
+      btn.type = "button";
+      btn.dataset.copyTarget = "doc-custom-" + t.id;
+      btn.textContent = "Copy template";
+      btn.style.marginLeft = "0";
+      head.append(h3, prev, btn);
+      const body = document.createElement("div");
+      body.className = "tpl-body";
+      const tags = document.createElement("p");
+      tags.style.margin = "6px 0";
+      tags.innerHTML = '<span class="chip">' + escapeHtml(l.label) + '</span>' + (t.act ? ' <span class="chip">' + escapeHtml(t.act) + '</span>' : "");
+      const doc = document.createElement("div");
+      doc.className = "doc";
+      doc.id = "doc-custom-" + t.id;
+      doc.textContent = t.content || "";
+      body.append(tags, doc);
+      if (t.note) {
+        const note = document.createElement("div");
+        note.className = "tpl-note";
+        note.innerHTML = "<strong>Admin note:</strong> " + escapeHtml(t.note);
+        body.appendChild(note);
+      }
+      div.append(head, body);
+      host.appendChild(div);
+    });
+  });
+}
+
+/* add a "Preview PDF" button next to every built-in quick template */
+function addTemplatePreviewButtons() {
+  document.querySelectorAll(".tpl-head [data-copy-target]").forEach((copyBtn) => {
+    const head = copyBtn.parentElement;
+    if (head.querySelector("[data-preview-target]")) return;
+    const h3 = head.querySelector("h3");
+    const prev = document.createElement("button");
+    prev.className = "btn btn-outline btn-sm";
+    prev.type = "button";
+    prev.dataset.previewTarget = copyBtn.dataset.copyTarget;
+    prev.dataset.previewTitle = h3 ? h3.textContent.replace(/^\s*\d+\s*·\s*/, "") : "Draft";
+    prev.dataset.previewMeta = "Quick template";
+    prev.textContent = "👁 Preview PDF";
+    head.insertBefore(prev, copyBtn);
+    copyBtn.style.marginLeft = "0";
   });
 }
 
@@ -457,6 +511,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initQuickSearch();
   initTheme();
   renderCustomTemplates();
+  addTemplatePreviewButtons();
   initPwa();
   initIosInstall();
   initHeroVisual();

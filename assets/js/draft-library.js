@@ -9,7 +9,8 @@
   if (typeof window.DRAFTS_CATALOG === "undefined") return;
   const catalog = window.DRAFTS_CATALOG;
 
-  const state = { slug: "", drafts: [], query: "", sort: "az" };
+  const state = { slug: "", law: "", drafts: [], query: "", sort: "az" };
+  const lawOf = (slug) => (typeof TOPIC_LAW !== "undefined" && TOPIC_LAW[slug]) || "general";
 
   const $ = (id) => document.getElementById(id);
   function escapeHtml(s) {
@@ -18,14 +19,36 @@
     }[ch]));
   }
 
-  /* ---------- populate topic dropdown ---------- */
-  function initTopicSelect() {
+  /* ---------- populate law + topic dropdowns ---------- */
+  function topicsForLaw() {
+    return state.law ? catalog.filter((c) => lawOf(c.slug) === state.law) : catalog;
+  }
+  function fillTopics() {
     const sel = $("libTopic");
     if (!sel) return;
+    const list = topicsForLaw();
+    const total = list.reduce((n, c) => n + c.count, 0);
     sel.innerHTML =
-      '<option value="">All topics (' + catalog.length + ')</option>' +
-      catalog.map((c) => `<option value="${c.slug}">${escapeHtml(c.title)} (${c.count})</option>`).join("");
-    sel.addEventListener("change", () => setCategory(sel.value));
+      '<option value="">' + (state.law ? "All topics in this law" : "All topics") + ' (' + list.length + ' · ' + total + ' drafts)</option>' +
+      list.map((c) => `<option value="${c.slug}">${escapeHtml(c.title)} (${c.count})</option>`).join("");
+  }
+  function initTopicSelect() {
+    const law = $("libLaw");
+    if (law && typeof LAW_CATEGORIES !== "undefined") {
+      law.innerHTML = '<option value="">All laws</option>' + LAW_CATEGORIES
+        .filter((l) => catalog.some((c) => lawOf(c.slug) === l.id))
+        .map((l) => `<option value="${l.id}">${escapeHtml(l.label)}</option>`).join("");
+      law.addEventListener("change", () => {
+        state.law = law.value;
+        fillTopics();
+        const topics = topicsForLaw();
+        setCategory(topics.length === 1 ? topics[0].slug : "");
+        if (topics.length === 1) $("libTopic").value = topics[0].slug;
+      });
+    }
+    fillTopics();
+    const sel = $("libTopic");
+    if (sel) sel.addEventListener("change", () => setCategory(sel.value));
   }
 
   /* ---------- category selection ---------- */
@@ -48,13 +71,21 @@
       const res = await fetch("assets/drafts/" + slug + ".json");
       if (!res.ok) throw new Error("HTTP " + res.status);
       const data = await res.json();
-      state.drafts = data.drafts || [];
+      state.drafts = (data.drafts || []).concat(customForTopic(slug));
       if (status) status.textContent = "";
       updateCount();
       renderGrid();
     } catch (err) {
       if (status) status.textContent = "Could not load this topic (" + err.message + ").";
     }
+  }
+
+  /* admin-uploaded drafts filed under this library topic */
+  function customForTopic(slug) {
+    if (!window.CCStore) return [];
+    return window.CCStore.getTemplates()
+      .filter((t) => t.topic === slug)
+      .map((t) => ({ title: t.title + " (uploaded)", file: "", text: t.content || "", custom: true }));
   }
 
   /* ---------- filter + sort ---------- */
@@ -73,7 +104,7 @@
   function updateCount() {
     const count = $("libCount");
     if (!count) return;
-    const total = state.slug ? (catalog.find(c => c.slug === state.slug) || {}).count : catalog.reduce((n, c) => n + c.count, 0);
+    const total = state.slug ? state.drafts.length : catalog.reduce((n, c) => n + c.count, 0);
     count.textContent = state.slug + " — " + visibleDrafts().length + " / " + total + " drafts";
   }
 
@@ -81,6 +112,7 @@
     const grid = $("draftGrid");
     if (!grid) return;
     const list = visibleDrafts();
+    state.visible = list;
     if (!list.length) {
       grid.innerHTML = '<p class="disclaimer" style="grid-column:1/-1">No drafts match.</p>';
       return;
@@ -88,13 +120,9 @@
     grid.innerHTML = list.map((d, i) => `
       <button type="button" class="draft-card" data-i="${i}" style="cursor:pointer">
         <span class="draft-title">${escapeHtml(d.title)}</span>
-        <span class="draft-meta">${escapeHtml(d.file.split("/").pop())}</span>
+        <span class="draft-meta">${d.custom ? "Uploaded by admin" : escapeHtml(d.file.split("/").pop())}</span>
       </button>`).join("");
-    grid.addEventListener("click", (e) => {
-      const card = e.target.closest(".draft-card");
-      if (!card) return;
-      openViewer(list[Number(card.dataset.i)]);
-    });
+    state.visible = list;
   }
 
   /* ---------- viewer modal ---------- */
@@ -106,8 +134,12 @@
     const ta = $("dmText");
     ta.value = draft.text || "";
     const dl = $("dmDownload");
-    dl.href = "drafts-library/" + draft.file;
-    dl.setAttribute("download", draft.file.split("/").pop());
+    dl.hidden = !draft.file;
+    if (draft.file) {
+      dl.href = "drafts-library/" + draft.file;
+      dl.setAttribute("download", draft.file.split("/").pop());
+    }
+    state.current = draft;
     modal.classList.add("open");
     document.body.style.overflow = "hidden";
   }
@@ -142,6 +174,16 @@
   function init() {
     initTopicSelect();
 
+    const grid = $("draftGrid");
+    if (grid) {
+      /* one listener; reads the currently rendered list */
+      grid.addEventListener("click", (e) => {
+        const card = e.target.closest(".draft-card");
+        if (!card || !state.visible) return;
+        openViewer(state.visible[Number(card.dataset.i)]);
+      });
+    }
+
     const search = $("libSearch");
     if (search) {
       search.addEventListener("input", () => {
@@ -165,8 +207,18 @@
       $("dmClose").addEventListener("click", closeViewer);
       $("dmClose2").addEventListener("click", closeViewer);
       $("dmCopy").addEventListener("click", copyViewer);
+      const pv = $("dmPreview");
+      if (pv) pv.addEventListener("click", () => {
+        if (!window.CCPreview || !state.current) return;
+        const topic = (catalog.find((c) => c.slug === state.slug) || {}).title || "Library";
+        const law = typeof lawLabel === "function" ? lawLabel(lawOf(state.slug)) : "";
+        window.CCPreview.open(state.current.title, $("dmText").value, (law ? law + " · " : "") + topic);
+      });
       modal.addEventListener("click", (e) => { if (e.target === modal) closeViewer(); });
-      document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeViewer(); });
+      document.addEventListener("keydown", (e) => {
+        const pdf = document.querySelector(".pdf-backdrop.open");
+        if (e.key === "Escape" && !pdf) closeViewer();
+      });
     }
   }
 

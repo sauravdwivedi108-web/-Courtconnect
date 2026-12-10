@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>District Court — CourtConnect</title>
+<meta name="description" content="Delhi District Court services for lawyers: case status, judges list, causelist, judges on leave, bail roster and duty magistrate roster — for all 11 districts.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230d2140'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle' fill='%23d8b35a' font-family='Georgia'%3E%26%2398770;%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/styles.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0d2140">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CourtConnect">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<div class="topbar">
+  <div class="container">
+    <span>Delhi District Courts — Tis Hazari · Patiala House · Karkardooma · Rohini · Saket · Dwarka</span>
+    <span class="tb-links"><a href="index.html">← Home</a></span>
+  </div>
+</div>
+
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="index.html" aria-label="CourtConnect home">
+      <span class="brand-mark" aria-hidden="true">⚖</span>
+      <span class="brand-text"><strong>CourtConnect</strong><span>Legal Services Hub</span></span>
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="mainNav" aria-label="Menu">☰</button>
+    <nav class="main-nav" id="mainNav" aria-label="Primary">
+      <a href="index.html">Home</a>
+      <a href="district-courts.html" class="active">District Courts</a>
+      <a href="high-court.html">High Court</a>
+      <a href="supreme-court.html">Supreme Court</a>
+      <a href="education.html">Education</a>
+      <a href="drafting.html">Drafting Desk</a>
+      <a href="judgments-orders.html" class="nav-cta">Judgments &amp; Orders</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="container">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> / <a href="district-courts.html">District Courts</a> / <span id="crumbName">District</span></nav>
+  </div>
+
+  <section class="page-hero">
+    <div class="container">
+      <span class="eyebrow" id="dEyebrow">Delhi District Court</span>
+      <h1 id="dTitle">District Court</h1>
+      <ul class="brief lead" style="color:inherit">
+        <li>Every feature of this district, one card each</li>
+        <li>Each card opens the matching page on the district's official website</li>
+      </ul>
+      <div class="district-switch" id="dSwitch"></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container" id="featureRoot"></div>
+  </section>
+</main>
+
+<footer class="site-footer" id="siteFooter"></footer>
+<button class="back-top" id="backTop" aria-label="Back to top">↑</button>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/main.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  if (typeof DISTRICTS === "undefined") return;
+  var slug = new URLSearchParams(location.search).get("d") || "";
+  var d = DISTRICTS.filter(function (x) { return x.slug === slug; })[0] || DISTRICTS[0];
+  var label = districtLabel(d);
+  document.title = label + " — CourtConnect";
+  document.getElementById("crumbName").textContent = label;
+  document.getElementById("dTitle").textContent = d.complex + " Courts";
+  document.getElementById("dEyebrow").textContent = d.name + " District · Delhi";
+
+  document.getElementById("dSwitch").innerHTML = DISTRICTS.map(function (x) {
+    return '<a class="chip' + (x.slug === d.slug ? ' active' : '') + '" href="district.html?d=' + x.slug + '">' + districtLabel(x) + '</a>';
+  }).join("");
+
+  document.getElementById("featureRoot").innerHTML = DISTRICT_FEATURES.map(function (g) {
+    return '<div class="feature-group"><h2><span aria-hidden="true">' + g.icon + '</span>' + g.group + '</h2>' +
+      '<div class="grid grid-3">' + g.items.map(function (f) {
+        var url = f.url || (d.url + f.p);
+        return '<a class="svc-card" href="' + url + '" target="_blank" rel="noopener" style="text-decoration:none">' +
+          '<h3>' + f.t + '</h3>' +
+          '<ul class="brief">' + f.b.map(function (li) { return '<li>' + li + '</li>'; }).join("") + '</ul>' +
+          '<span class="btn btn-outline btn-sm">Open <span class="icon-ext"></span></span>' +
+        '</a>';
+      }).join("") + '</div></div>';
+  }).join("") +
+  '<div class="callout callout-gold" style="margin-top:36px"><strong>Note:</strong> if a page does not load, the district site may be down. Use the <a href="https://services.ecourts.gov.in/ecourtindia_v6/" target="_blank" rel="noopener">national eCourts portal</a> and choose Delhi → ' + d.name + '.</div>';
+});
+</script>
+</body>
+</html>
